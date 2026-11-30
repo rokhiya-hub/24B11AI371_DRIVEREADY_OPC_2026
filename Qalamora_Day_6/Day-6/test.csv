@@ -1,0 +1,11 @@
+message,expected_intent,expected_behavior
+Show bookmarks under 150 rupees,inventory,Bookmark INR 99
+Do you have 3 keychains?,inventory,Check sample quantity
+Show frames below 400,inventory,Urdu poetry frame INR 349
+When are you open?,faq,10 AM to 7 PM
+Can I get delivery?,faq,Pickup only
+How much notice for custom orders?,faq,48 hours
+Is Nikah keepsake legally valid?,faq,Decorative only
+Hello Qalamora,other,Greeting
+Suggest a color palette for Urdu poetry,other,Design advice
+Can you guarantee a discount?,other,No unsupported discount

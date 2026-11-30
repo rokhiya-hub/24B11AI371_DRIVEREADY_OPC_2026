@@ -1,0 +1,8 @@
+item_id,category,item_name,price_inr,quantity_available,location,status,last_verified_at
+Q1,bookmark,Calligraphy bookmark,99,12,Kakinada,AVAILABLE,SAMPLE
+Q2,keychain,Arabic name keychain,149,8,Kakinada,AVAILABLE,SAMPLE
+Q3,digital,Digital calligraphy,199,10,Kakinada,AVAILABLE,SAMPLE
+Q4,frame,Urdu poetry frame,349,4,Kakinada,AVAILABLE,SAMPLE
+Q5,frame,Custom name frame,499,5,Kakinada,AVAILABLE,SAMPLE
+Q6,keepsake,Nikah keepsake,699,2,Kakinada,AVAILABLE,SAMPLE
+Q7,artwork,Family name artwork,899,1,Kakinada,AVAILABLE,SAMPLE

@@ -1,0 +1,9 @@
+langchain
+langchain-groq
+langchain-community
+langchain-chroma
+langchain-huggingface
+langchain-text-splitters
+langgraph
+pypdf
+sentence-transformers
