@@ -1,70 +1,70 @@
-"""Run Qalamora's owner-approved order workflow from the terminal."""
-import argparse
-import sqlite3
-from pathlib import Path
-from uuid import uuid4
+"""Run Qalamora's supervised AI workforce from the terminal."""
+import logging
+import uuid
 
-from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
-from graph import build_graph
+from team import graph
 from tools import ROOT
 
-CHECKPOINT_FILE = ROOT / "data" / "checkpoints.sqlite"
-
-
-def ask_owner() -> str:
-    while True:
-        answer = input("Owner decision (yes/no): ").strip().casefold()
-        if answer in {"yes", "y", "no", "n"}:
-            return answer
-        print("Please enter yes or no.")
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(message)s",
+    handlers=[
+        logging.FileHandler(ROOT / "team.log", encoding="utf-8"),
+        logging.StreamHandler(),
+    ],
+)
+log = logging.getLogger("team")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--resume",
-        metavar="THREAD_ID",
-        help="Resume a paused request using its printed thread ID.",
+    print(
+        "Qalamora AI team: enter a customer message, start with 'Owner:' "
+        "for a draft, or type 'quit'."
     )
-    args = parser.parse_args()
+    while True:
+        message = input("\n> ").strip()
+        if message.casefold() == "quit":
+            break
+        if not message:
+            continue
 
-    CHECKPOINT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(CHECKPOINT_FILE, check_same_thread=False)
-    try:
-        checkpointer = SqliteSaver(connection)
-        checkpointer.setup()
-        graph = build_graph(checkpointer=checkpointer)
-
-        if args.resume:
-            config = {"configurable": {"thread_id": args.resume}}
-            result = graph.invoke(Command(resume=ask_owner()), config)
-            print("Qalamora:", result["reply"])
-            return
-
-        while True:
-            message = input("\nCustomer (or 'quit'): ").strip()
-            if message.casefold() == "quit":
-                break
-            if not message:
-                continue
-
-            thread_id = str(uuid4())
-            config = {"configurable": {"thread_id": thread_id}}
-            result = graph.invoke({"message": message}, config)
+        config = {
+            "configurable": {"thread_id": str(uuid.uuid4())},
+            "recursion_limit": 15,
+        }
+        try:
+            result = graph.invoke(
+                {
+                    "message": message,
+                    "request_id": str(uuid.uuid4()),
+                    "done": [],
+                },
+                config,
+            )
             if "__interrupt__" in result:
                 order = result["__interrupt__"][0].value["order"]
                 print(
                     "OWNER REVIEW:",
                     f"{order['customer_name']} · {order['quantity']} x "
-                    f"{order['product_type']} · requested {order['requested_date']}",
+                    f"{order['product_type']} · requested {order['requested_date']} · "
+                    f"Rs {order['total_inr']}",
                 )
-                print(f"Resume after restart with: python app.py --resume {thread_id}")
-                result = graph.invoke(Command(resume=ask_owner()), config)
-            print("Qalamora:", result["reply"])
-    finally:
-        connection.close()
+                while True:
+                    decision = input("Approve? (yes/no): ").strip().casefold()
+                    if decision in {"yes", "y", "no", "n"}:
+                        break
+                    print("Please enter yes or no.")
+                result = graph.invoke(Command(resume=decision), config)
+            print("Qalamora:", result.get("reply", "The request was not handled."))
+        except GraphRecursionError:
+            log.exception("request stopped by recursion limit")
+            print(
+                "Qalamora: Sorry, that took longer than expected. "
+                "The owner will follow up."
+            )
 
 
 if __name__ == "__main__":

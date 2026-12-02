@@ -6,3 +6,4 @@ __pycache__/
 *.py[cod]
 data/orders.csv
 data/checkpoints.sqlite
+team.log
